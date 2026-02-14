@@ -19,7 +19,7 @@ export default async function handler(req, res) {
             body: JSON.stringify({
                 filter: {
                     property: 'ပါဆယ် နံပါတ်',
-                    title: {
+                    rich_text: {
                         equals: id
                     }
                 }
