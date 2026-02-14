@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shipment Tracking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .loader { border-top-color: #3498db; animation: spinner 1.5s linear infinite; }
+        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-md mx-auto bg-white rounded-xl shadow-md overflow-hidden md:max-w-2xl p-6">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">Shipment Tracking</h1>
+        
+        <!-- Search Bar -->
+        <div class="flex gap-2 mb-8">
+            <input type="text" id="trackingId" placeholder="ပါဆယ် နံပါတ် ရိုက်ထည့်ပါ..." 
+                class="flex-1 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button onclick="trackShipment()" 
+                class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition font-semibold">
+                ရှာဖွေမည်
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="hidden flex flex-col items-center py-10">
+            <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4"></div>
+            <p class="text-gray-500">ခေတ္တစောင့်ဆိုင်းပေးပါ...</p>
+        </div>
+
+        <!-- Result Card -->
+        <div id="result" class="hidden space-y-4 border-t pt-6">
+            <div class="grid grid-cols-2 gap-4 text-sm md:text-base">
+                <div class="text-gray-500">Customer Name:</div><div id="res-name" class="font-semibold text-right"></div>
+                <div class="text-gray-500">Status:</div><div id="res-status" class="text-right"><span class="px-2 py-1 rounded bg-green-100 text-green-800"></span></div>
+                <div class="text-gray-500">Type:</div><div id="res-type" class="text-right text-blue-600 font-medium"></div>
+                <div class="text-gray-500">လမ်းကြောင်း:</div><div id="res-route" class="text-right"></div>
+                <div class="text-gray-500">လက်ရှိအခြေအနေ:</div><div id="res-current" class="text-right text-orange-600"></div>
+                <div class="text-gray-500">Weight (kg):</div><div id="res-weight" class="text-right"></div>
+                <div class="text-gray-500">ကျသင့်ငွေ (Baht):</div><div id="res-baht" class="text-right"></div>
+                <div class="text-gray-500">ယနေ့ပေါက်ဈေး:</div><div id="res-rate" class="text-right text-gray-400"></div>
+                <div class="text-gray-500">ကျသင့်ငွေ (MMK):</div><div id="res-mmk" class="text-right font-bold text-blue-800"></div>
+                <div class="text-gray-500 border-t pt-2">ခန့်မှန်းရောက်ရှိရက်:</div><div id="res-eta" class="text-right border-t pt-2 font-semibold"></div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error" class="hidden text-center py-10 text-red-500 font-medium">
+            ⚠️ ID ရှာမတွေ့ပါ သို့မဟုတ် နံပါတ် မှားယွင်းနေပါသည်။
+        </div>
+    </div>
+
+    <script>
+        async function trackShipment() {
+            const id = document.getElementById('trackingId').value.trim();
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const error = document.getElementById('error');
+
+            if (!id) return alert("ID ရိုက်ထည့်ပါ");
+
+            // Reset UI
+            loading.classList.remove('hidden');
+            result.classList.add('hidden');
+            error.classList.add('hidden');
+
+            try {
+                const response = await fetch(`/api/tracking?id=${encodeURIComponent(id)}`);
+                const data = await response.json();
+
+                loading.classList.add('hidden');
+
+                if (response.ok && data) {
+                    document.getElementById('res-name').innerText = data['Customer Name'] || '-';
+                    document.getElementById('res-status').innerText = data['Status'] || '-';
+                    document.getElementById('res-type').innerText = data['Type'] || '-';
+                    document.getElementById('res-route').innerText = data['လမ်းကြောင်း'] || '-';
+                    document.getElementById('res-current').innerText = data['လက်ရှိအခြေအနေ'] || '-';
+                    document.getElementById('res-weight').innerText = data['Weight (kg)'] || '0';
+                    document.getElementById('res-baht').innerText = data['စုစုပေါင်းကျသင့်ငွေ (Baht)'] || '0';
+                    document.getElementById('res-rate').innerText = data['ယနေ့ပေါက်ဈေး'] || '-';
+                    document.getElementById('res-mmk').innerText = data['စုစုပေါင်း ကျသင့်ငွေ (MMK)'] || '0';
+                    document.getElementById('res-eta').innerText = data['ခန့်မှန်း ရောက်ရှိမည့် ရက်'] || '-';
+                    
+                    result.classList.remove('hidden');
+                } else {
+                    error.classList.remove('hidden');
+                }
+            } catch (err) {
+                loading.classList.add('hidden');
+                error.classList.remove('hidden');
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
